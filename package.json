@@ -1,0 +1,23 @@
+{
+  "name": "birme-sd-variant",
+  "version": "1.0.0",
+  "description": "BIRME Variant for Stable Diffusion - TypeScript Version",
+  "main": "dist/main.js",
+  "scripts": {
+    "start": "python -m webbrowser index.html",
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "build:prod": "tsc --sourceMap false",
+    "build:bundle": "tsc --project tsconfig.bundle.json && sed -i '' '/export {};/d' dist/bundle.js",
+    "clean": "rm -rf dist/*",
+    "dev": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/jquery": "^3.5.0"
+  },
+  "dependencies": {},
+  "keywords": ["image", "resize", "crop", "stable-diffusion", "typescript"],
+  "author": "BIRME SD Variant Contributors",
+  "license": "MIT"
+}

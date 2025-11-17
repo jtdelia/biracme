@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Birme WebP Debug Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+</head>
+<body>
+    <h1>Birme WebP Debug Test</h1>
+    <input type="file" id="fileInput" accept="image/*" />
+    <br><br>
+    <button onclick="testWebPConversion()">Test WebP Conversion</button>
+    <div id="results"></div>
+
+    <script>
+        // Mock the required global objects
+        window.config = {
+            image_format: 'webp',
+            quality_jpeg: 85,
+            quality_webp: 85,
+            target_width: 512,
+            target_height: 512,
+            border_width: 0,
+            border_color: '#000000',
+            wm_text: '',
+            wm_font: 'sans-serif',
+            wm_size: 18,
+            wm_position: 'bottom-right',
+            wm_margin: 20
+        };
+
+        // Simulate BFile output_format logic
+        function getOutputFormat(extension) {
+            if (window.config.image_format === "jpeg") {
+                return { ext: "jpg", format: "image/jpeg" };
+            }
+            if (window.config.image_format === "webp") {
+                return { ext: "webp", format: "image/webp" };
+            }
+            // Preserve format
+            switch (extension.toLowerCase()) {
+                case "png":
+                    return { ext: "png", format: "image/png" };
+                case "jpg":
+                case "jpeg":
+                    return { ext: extension, format: "image/jpeg" };
+                case "webp":
+                    return { ext: "webp", format: "image/webp" };
+                default:
+                    throw new Error(`Unsupported image format: ${extension}`);
+            }
+        }
+
+        function testWebPConversion() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a file first');
+                return;
+            }
+
+            const extension = file.name.split('.').pop();
+            const outputFormat = getOutputFormat(extension);
+            
+            console.log('Original file:', file.name);
+            console.log('Extension:', extension);
+            console.log('Config format:', window.config.image_format);
+            console.log('Output format:', outputFormat);
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = window.config.target_width;
+                    canvas.height = window.config.target_height;
+                    const ctx = canvas.getContext('2d');
+                    
+                    // Draw and crop image
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    const quality = outputFormat.format.includes("jpeg") ? window.config.quality_jpeg / 100 : window.config.quality_webp / 100;
+                    console.log('Quality:', quality, 'Using JPEG quality?', outputFormat.format.includes("jpeg"));
+                    
+                    // Test both WebP and JPEG for comparison
+                    const results = [];
+                    
+                    // Test WebP
+                    canvas.toBlob(function(webpBlob) {
+                        console.log('WebP blob created:', webpBlob.type, webpBlob.size);
+                        results.push({
+                            format: 'WebP',
+                            blobType: webpBlob.type,
+                            blobSize: webpBlob.size,
+                            filename: file.name.split('.')[0] + '.webp'
+                        });
+                        
+                        // Test JPEG for comparison
+                        canvas.toBlob(function(jpegBlob) {
+                            console.log('JPEG blob created:', jpegBlob.type, jpegBlob.size);
+                            results.push({
+                                format: 'JPEG',
+                                blobType: jpegBlob.type,
+                                blobSize: jpegBlob.size,
+                                filename: file.name.split('.')[0] + '.jpg'
+                            });
+                            
+                            // Display results
+                            let html = `
+                                <p><strong>Original file:</strong> ${file.name}</p>
+                                <p><strong>Output format:</strong> ${JSON.stringify(outputFormat)}</p>
+                                <p><strong>Quality:</strong> ${quality}</p>
+                                <h3>Comparison:</h3>
+                            `;
+                            
+                            results.forEach(result => {
+                                html += `
+                                    <div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0;">
+                                        <p><strong>${result.format}:</strong></p>
+                                        <p>Blob type: ${result.blobType}</p>
+                                        <p>Blob size: ${result.blobSize} bytes</p>
+                                        <p>Filename: ${result.filename}</p>
+                                        <button onclick="saveAs(${result.format === 'WebP' ? 'webpBlob' : 'jpegBlob'}, '${result.filename}')">Download ${result.filename}</button>
+                                    </div>
+                                `;
+                            });
+                            
+                            document.getElementById('results').innerHTML = html;
+                        }, 'image/jpeg', quality);
+                    }, 'image/webp', quality);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>

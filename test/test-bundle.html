@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bundle Test - TypeScript vs Original</title>
+    <style>
+        body { font-family: monospace; padding: 20px; }
+        .test { margin: 20px 0; padding: 10px; border: 1px solid #ccc; }
+        .pass { background: #d4edda; }
+        .fail { background: #f8d7da; }
+        pre { background: #f5f5f5; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>TypeScript Bundle Test</h1>
+    <div id="tests"></div>
+    
+    <!-- Load all dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/blueimp-load-image/5.16.0/load-image.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/masonry/4.2.2/masonry.pkgd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/smartcrop/2.0.5/smartcrop.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js"></script>
+    
+    <!-- Hermite library is now included in TypeScript bundle -->
+    
+    <script>
+        // Capture all console messages
+        const messages = [];
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        console.log = function(...args) {
+            messages.push({ type: 'log', args: args });
+            originalLog.apply(console, args);
+        };
+        console.error = function(...args) {
+            messages.push({ type: 'error', args: args });
+            originalError.apply(console, args);
+        };
+        console.warn = function(...args) {
+            messages.push({ type: 'warn', args: args });
+            originalWarn.apply(console, args);
+        };
+        
+        // Capture all JavaScript errors
+        window.onerror = function(msg, url, line, col, error) {
+            messages.push({ 
+                type: 'error', 
+                args: [`JavaScript Error: ${msg}`, `at ${url}:${line}:${col}`, error] 
+            });
+            return false;
+        };
+    </script>
+    
+    <!-- Load TypeScript bundle -->
+    <script src="../dist/bundle.js"></script>
+    
+    <script>
+        function addTest(name, passed, details) {
+            const div = document.createElement('div');
+            div.className = 'test ' + (passed ? 'pass' : 'fail');
+            div.innerHTML = `
+                <h3>${passed ? '✓' : '✗'} ${name}</h3>
+                <pre>${details}</pre>
+            `;
+            document.getElementById('tests').appendChild(div);
+        }
+        
+        // Wait for DOM ready and initialization
+        setTimeout(() => {
+            // Test 1: Check jQuery loaded
+            addTest('jQuery loaded', typeof $ !== 'undefined', 
+                `typeof $ = ${typeof $}`);
+            
+            // Test 2: Check external libraries
+            addTest('External libraries loaded', 
+                typeof loadImage !== 'undefined' && 
+                typeof JSZip !== 'undefined' && 
+                typeof Masonry !== 'undefined' && 
+                typeof smartcrop !== 'undefined',
+                `loadImage: ${typeof loadImage}\nJSZip: ${typeof JSZip}\nMasonry: ${typeof Masonry}\nsmartcrop: ${typeof smartcrop}`);
+            
+            // Test 3: Check classes exist
+            addTest('Classes defined',
+                typeof BFile !== 'undefined' && 
+                typeof BConfig !== 'undefined' && 
+                typeof Birme !== 'undefined',
+                `BFile: ${typeof BFile}\nBConfig: ${typeof BConfig}\nBirme: ${typeof Birme}`);
+            
+            // Test 4: Check global instances
+            addTest('Global instances created',
+                typeof window.birme !== 'undefined' && 
+                typeof window.config !== 'undefined',
+                `window.birme: ${typeof window.birme}\nwindow.config: ${typeof window.config}`);
+            
+            // Test 5: Check birme object structure
+            if (window.birme) {
+                const birmeProps = Object.getOwnPropertyNames(window.birme);
+                addTest('Birme instance properties',
+                    birmeProps.length > 0,
+                    `Properties: ${JSON.stringify(birmeProps, null, 2)}`);
+            }
+            
+            // Test 6: Check config object structure
+            if (window.config) {
+                const configProps = Object.getOwnPropertyNames(window.config);
+                addTest('Config instance properties',
+                    configProps.length > 0,
+                    `Properties: ${JSON.stringify(configProps, null, 2)}`);
+            }
+            
+            // Test 7: Check if BConfig.init_events was called
+            addTest('Config initialization',
+                window.config && window.config.parameters !== undefined,
+                window.config ? JSON.stringify(window.config.parameters, null, 2) : 'config not defined');
+            
+            // Test 8: Show console messages
+            addTest('Console messages',
+                messages.length >= 0,
+                JSON.stringify(messages, null, 2));
+            
+            // Test 9: Try to access a DOM element that config needs
+            const targetWidth = document.getElementById('target_width');
+            addTest('Required DOM elements exist',
+                targetWidth !== null,
+                `#target_width: ${targetWidth ? 'exists' : 'missing'}`);
+            
+        }, 2000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BIRME Debug</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/blueimp-load-image/5.16.0/load-image.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/masonry/4.2.2/masonry.pkgd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/smartcrop/2.0.5/smartcrop.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js"></script>
+</head>
+<body>
+    <h1>BIRME TypeScript Debug</h1>
+    <div id="debug-output"></div>
+    <input type="file" id="file-input" multiple>
+    <div id="images"></div>
+    
+    <script>
+        console.log('Starting debug...');
+        
+        // Check if libraries are loaded
+        const libs = {
+            jQuery: typeof $ !== 'undefined',
+            loadImage: typeof loadImage !== 'undefined',
+            JSZip: typeof JSZip !== 'undefined',
+            Masonry: typeof Masonry !== 'undefined',
+            smartcrop: typeof smartcrop !== 'undefined',
+            saveAs: typeof saveAs !== 'undefined'
+        };
+        
+        console.log('Libraries loaded:', libs);
+        
+        let debugDiv = document.getElementById('debug-output');
+        debugDiv.innerHTML = '<h3>Library Status:</h3><pre>' + JSON.stringify(libs, null, 2) + '</pre>';
+        
+        // Load bundle
+        console.log('Loading bundle...');
+        let script = document.createElement('script');
+        script.src = 'dist/bundle.js';
+        script.onload = function() {
+            console.log('Bundle loaded successfully');
+            debugDiv.innerHTML += '<p style="color: green;">✅ Bundle loaded</p>';
+            
+            // Check if BIRME objects are available
+            setTimeout(() => {
+                const birmeStatus = {
+                    birme: typeof window.birme !== 'undefined',
+                    config: typeof window.config !== 'undefined',
+                    BFile: typeof window.BFile !== 'undefined',
+                    BConfig: typeof window.BConfig !== 'undefined',
+                    Birme: typeof window.Birme !== 'undefined'
+                };
+                
+                console.log('BIRME objects:', birmeStatus);
+                debugDiv.innerHTML += '<h3>BIRME Objects:</h3><pre>' + JSON.stringify(birmeStatus, null, 2) + '</pre>';
+                
+                if (window.birme && window.config) {
+                    debugDiv.innerHTML += '<p style="color: green;">✅ BIRME initialized successfully!</p>';
+                } else {
+                    debugDiv.innerHTML += '<p style="color: red;">❌ BIRME initialization failed</p>';
+                }
+            }, 1000);
+        };
+        script.onerror = function() {
+            console.error('Failed to load bundle');
+            debugDiv.innerHTML += '<p style="color: red;">❌ Failed to load bundle</p>';
+        };
+        document.head.appendChild(script);
+    </script>
+</body>
+</html>

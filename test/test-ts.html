@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BIRME TypeScript Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/blueimp-load-image/5.16.0/load-image.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/masonry/4.2.2/masonry.pkgd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/smartcrop/2.0.5/smartcrop.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js"></script>
+</head>
+<body>
+    <h1>BIRME TypeScript Test</h1>
+    <div id="test-output"></div>
+    <script src="dist/bundle.js"></script>
+    <script>
+        $(document).ready(function() {
+            if (window.birme && window.config) {
+                $('#test-output').html('<p style="color: green;">✅ TypeScript bundle loaded successfully!</p>');
+                console.log('BIRME TypeScript version working correctly');
+            } else {
+                $('#test-output').html('<p style="color: red;">❌ Failed to load TypeScript bundle</p>');
+                console.error('BIRME TypeScript failed to initialize');
+            }
+        });
+    </script>
+</body>
+</html>

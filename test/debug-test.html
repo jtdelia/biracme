@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Test</title>
+</head>
+<body>
+    <h1>Debug Test</h1>
+    <div id="output"></div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/blueimp-load-image/5.16.0/load-image.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/masonry/4.2.2/masonry.pkgd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/smartcrop/2.0.5/smartcrop.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js"></script>
+    <script src="dist/bundle.js"></script>
+    
+    <script>
+        setTimeout(() => {
+            const output = document.getElementById('output');
+            output.innerHTML = '<pre>' + JSON.stringify({
+                jQueryLoaded: typeof $ !== 'undefined',
+                birmeExists: typeof window.birme !== 'undefined',
+                configExists: typeof window.config !== 'undefined',
+                BFileExists: typeof window.BFile !== 'undefined',
+                consoleMessages: 'Check browser console for initialization message'
+            }, null, 2) + '</pre>';
+            
+            console.log('window.birme:', window.birme);
+            console.log('window.config:', window.config);
+        }, 1000);
+    </script>
+</body>
+</html>

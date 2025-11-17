@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebP Test</title>
+</head>
+<body>
+    <h1>WebP Format Test</h1>
+    <canvas id="testCanvas" width="100" height="100" style="border: 1px solid black;"></canvas>
+    <br><br>
+    <button onclick="testJPEG()">Test JPEG</button>
+    <button onclick="testWebP()">Test WebP</button>
+    <br><br>
+    <div id="results"></div>
+
+    <script>
+        function testJPEG() {
+            const canvas = document.getElementById('testCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'red';
+            ctx.fillRect(0, 0, 100, 100);
+            
+            canvas.toBlob(function(blob) {
+                console.log('JPEG blob:', blob);
+                console.log('JPEG blob type:', blob.type);
+                document.getElementById('results').innerHTML += '<p>JPEG: ' + blob.type + ', size: ' + blob.size + '</p>';
+                
+                // Create download link
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'test.jpg';
+                a.textContent = 'Download JPEG';
+                a.style.display = 'block';
+                document.getElementById('results').appendChild(a);
+            }, 'image/jpeg', 0.8);
+        }
+        
+        function testWebP() {
+            const canvas = document.getElementById('testCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'blue';
+            ctx.fillRect(0, 0, 100, 100);
+            
+            canvas.toBlob(function(blob) {
+                console.log('WebP blob:', blob);
+                console.log('WebP blob type:', blob.type);
+                document.getElementById('results').innerHTML += '<p>WebP: ' + blob.type + ', size: ' + blob.size + '</p>';
+                
+                // Create download link
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'test.webp';
+                a.textContent = 'Download WebP';
+                a.style.display = 'block';
+                document.getElementById('results').appendChild(a);
+            }, 'image/webp', 0.8);
+        }
+    </script>
+</body>
+</html>

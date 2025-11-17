@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Force WebP Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+</head>
+<body>
+    <h1>Force WebP Test</h1>
+    <p>This test forces WebP format to test if the conversion works.</p>
+    <input type="file" id="fileInput" accept="image/*" />
+    <br><br>
+    <button onclick="forceWebPTest()">Force Convert to WebP</button>
+    <div id="results"></div>
+
+    <script>
+        // Force WebP format
+        window.config = {
+            image_format: 'webp', // Force WebP
+            quality_jpeg: 85,
+            quality_webp: 85,
+            target_width: 512,
+            target_height: 512,
+            border_width: 0,
+            border_color: '#000000',
+            wm_text: '',
+            wm_font: 'sans-serif',
+            wm_size: 18,
+            wm_position: 'bottom-right',
+            wm_margin: 20
+        };
+
+        function getOutputFormat(extension) {
+            if (window.config.image_format === "jpeg") {
+                return { ext: "jpg", format: "image/jpeg" };
+            }
+            if (window.config.image_format === "webp") {
+                return { ext: "webp", format: "image/webp" };
+            }
+            // Preserve format
+            switch (extension.toLowerCase()) {
+                case "png":
+                    return { ext: "png", format: "image/png" };
+                case "jpg":
+                case "jpeg":
+                    return { ext: extension, format: "image/jpeg" };
+                case "webp":
+                    return { ext: "webp", format: "image/webp" };
+                default:
+                    throw new Error(`Unsupported image format: ${extension}`);
+            }
+        }
+
+        function forceWebPTest() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a file first');
+                return;
+            }
+
+            const extension = file.name.split('.').pop();
+            const outputFormat = getOutputFormat(extension);
+            
+            console.log('=== Force WebP Test ===');
+            console.log('Original file:', file.name);
+            console.log('Extension:', extension);
+            console.log('Config format:', window.config.image_format);
+            console.log('Output format:', outputFormat);
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = window.config.target_width;
+                    canvas.height = window.config.target_height;
+                    const ctx = canvas.getContext('2d');
+                    
+                    // Draw and crop image
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    let quality;
+                    if (outputFormat.format === "image/jpeg") {
+                        quality = window.config.quality_jpeg / 100;
+                    } else if (outputFormat.format === "image/webp") {
+                        quality = window.config.quality_webp / 100;
+                    } else {
+                        quality = -1; // PNG
+                    }
+                    
+                    console.log('Quality:', quality, 'Format:', outputFormat.format);
+                    
+                    canvas.toBlob(function(blob) {
+                        console.log('Blob created:', blob.type, blob.size);
+                        
+                        const filename = file.name.split('.')[0] + '.' + outputFormat.ext;
+                        console.log('Generated filename:', filename);
+                        
+                        // Verify the blob type matches expected format
+                        if (blob.type === outputFormat.format) {
+                            console.log('✅ SUCCESS: Blob type matches expected format');
+                        } else {
+                            console.log('❌ ERROR: Blob type mismatch. Expected:', outputFormat.format, 'Got:', blob.type);
+                        }
+                        
+                        document.getElementById('results').innerHTML = `
+                            <p><strong>Original file:</strong> ${file.name}</p>
+                            <p><strong>Config format:</strong> ${window.config.image_format}</p>
+                            <p><strong>Output format:</strong> ${JSON.stringify(outputFormat)}</p>
+                            <p><strong>Blob type:</strong> ${blob.type}</p>
+                            <p><strong>Filename:</strong> ${filename}</p>
+                            <p><strong>Quality:</strong> ${quality}</p>
+                            <p><strong>Format match:</strong> ${blob.type === outputFormat.format ? '✅ YES' : '❌ NO'}</p>
+                            <button onclick="saveAs(blob, filename)">Download ${filename}</button>
+                        `;
+                    }, outputFormat.format, quality);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>
